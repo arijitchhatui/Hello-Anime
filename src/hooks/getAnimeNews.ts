@@ -1,6 +1,6 @@
-import { getTopAnime } from "./getTopAnime";
-import { Anime } from "@/types/anime";
 import { jikanRateLimiter } from "@/lib/jikanRateLimiter";
+import { Anime } from "@/types/anime";
+import { News } from "@/types/news";
 
 const FAKE_NEWS_RESPONSE = {
   data: [
@@ -39,9 +39,11 @@ async function getAnimeNews(id: string) {
   const baseUrl = "https://api.jikan.moe/v4/anime";
 
   try {
-    const response = await jikanRateLimiter.schedule(() => fetch(`${baseUrl}/${id}/news`, {
-      next: { revalidate: 3600 },
-    }));
+    const response = await jikanRateLimiter.schedule(() =>
+      fetch(`${baseUrl}/${id}/news`, {
+        next: { revalidate: 3600 },
+      })
+    );
     if (response.status === 429) {
       console.warn("⚠️ Limit API osiągnięty! Używam danych testowych.");
       return FAKE_NEWS_RESPONSE;
@@ -61,21 +63,25 @@ async function getAnimeNews(id: string) {
   }
 }
 
-export async function getMixedAnimeNews(data: any) {
+export async function getMixedAnimeNews(data: Anime[]) {
   try {
     const topAnime = data;
 
-    if (!topAnime || !topAnime.data) return [];
+    if (!topAnime || !topAnime.length) return [];
 
-    const top10 = topAnime.data.slice(0, 10);
-    
-    const newsPromises = top10.map((anime: any) => getAnimeNews(anime.mal_id));
+    const top10 = topAnime.slice(0, 10);
+
+    const newsPromises = top10.map((anime: Anime) =>
+      getAnimeNews(anime.mal_id)
+    );
     const newsResults = await Promise.all(newsPromises);
 
-    const allNews = newsResults.flatMap(news => news && news.data ? news.data : []);
+    const allNews = newsResults.flatMap((news) =>
+      news && news.data ? news.data : []
+    );
 
     const sortedNews = allNews.sort(
-      (a: any, b: any) =>
+      (a: News, b: News) =>
         new Date(b.date).getTime() - new Date(a.date).getTime()
     );
 

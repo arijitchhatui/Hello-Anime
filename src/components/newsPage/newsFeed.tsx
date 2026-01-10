@@ -15,7 +15,7 @@ export default function NewsFeed({ animes }: NewsFeedProps) {
     setCurrentActive(animes[index].mal_id);
   };
 
-  let selectedAnime = animes.find((anime) => anime.mal_id === currentActive);
+  const selectedAnime = animes.find((anime) => anime.mal_id === currentActive);
 
   return (
     <div className="w-full">
